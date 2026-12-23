@@ -1,0 +1,25 @@
+# Monthly keep-alive commit (MON-R10): GitHub turns off scheduled workflows after
+# 60 days without repository activity. In astroraahu-watch: .github/workflows/keepalive.yml
+name: keep-alive
+
+on:
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit
+        run: |
+          date -u '+%Y-%m-%d %H:%M UTC' > .keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          git commit -m "keep-alive"
+          git push

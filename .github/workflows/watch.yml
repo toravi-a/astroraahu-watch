@@ -1,0 +1,43 @@
+# AstroRaahu outside watcher (MON-R10). In the repo astroraahu-watch this file is
+# .github/workflows/watch.yml. GitHub may start scheduled runs a few minutes late.
+name: watch
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Last state
+        uses: actions/cache/restore@v4
+        with:
+          path: .watch-state.json
+          key: watch-state-${{ github.run_id }}
+          restore-keys: watch-state-
+
+      - name: Check
+        run: python3 watch.py
+        env:
+          WATCH_URL: ${{ vars.WATCH_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .watch-state.json
+          key: watch-state-${{ github.run_id }}
